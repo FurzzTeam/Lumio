@@ -1,0 +1,51 @@
+{
+  "name": "@furzzteam/lumio",
+  "version": "0.1.0",
+  "description": "A native desktop framework for React, Vue and CSS without a WebView",
+  "type": "module",
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/FurzzTeam/Lumio.git"
+  },
+  "engines": {
+    "node": ">=20.19"
+  },
+  "bin": {
+    "lumio": "./cli/lumio.mjs"
+  },
+  "exports": {
+    "./react": {
+      "types": "./sdk/react.d.ts",
+      "default": "./sdk/react.js"
+    },
+    "./vue": {
+      "types": "./sdk/vue.d.ts",
+      "default": "./sdk/vue.js"
+    },
+    "./window": {
+      "types": "./sdk/window.d.ts",
+      "default": "./sdk/window.js"
+    }
+  },
+  "files": [
+    "cli/",
+    "sdk/",
+    "templates/",
+    "runtime/",
+    "src/",
+    "Cargo.toml",
+    "Cargo.lock"
+  ],
+  "scripts": {
+    "build:demo": "node frontend/build.mjs",
+    "test": "node --test tests/cli.test.mjs"
+  },
+  "dependencies": {
+    "@vue/runtime-core": "3.5.26",
+    "@vue/compiler-sfc": "3.5.26",
+    "esbuild": "0.27.2",
+    "react": "19.2.3",
+    "react-reconciler": "0.33.0"
+  }
+}

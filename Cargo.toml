@@ -1,0 +1,27 @@
+[package]
+name = "lumio"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[[bin]]
+name = "lumio-runtime"
+path = "src/main.rs"
+
+[features]
+demo = []
+
+[dependencies]
+anyrender_vello_cpu = { version = "=0.20.0", features = ["softbuffer_window_renderer"] }
+blitz-dom = { version = "=0.3.0-beta.8", default-features = false }
+blitz-html = { version = "=0.3.0-beta.8", default-features = false }
+blitz-shell = { version = "=0.3.0-beta.8", default-features = false, features = ["winit", "accessibility"] }
+blitz-traits = "=0.3.0-beta.8"
+rquickjs = "0.15"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+winit = "=0.31.0-beta.5"
+
+[profile.release]
+debug = false
+strip = "debuginfo"

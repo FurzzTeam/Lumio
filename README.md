@@ -4,27 +4,31 @@
 
 ## 从脚手架开始
 
-需要 Node.js 20.19+。从 GitHub Releases 复制对应版本的 npm 安装包地址，以 `furzzteam-lumio-0.1.0.tgz` 为例。
+需要 Node.js 20.19+。Lumio 在 `FurzzTeam` 的 GitHub Packages 私有 npm registry 分发。首次使用时，为 `@furzzteam` 配置 registry，并用能访问该包且具有 `read:packages` 权限的 GitHub classic token 登录。登录时把 token 填在密码提示中。
 
 ```powershell
-$package = "https://github.com/FurzzTeam/Lumio/releases/download/v0.1.0/furzzteam-lumio-0.1.0.tgz"
-npm exec --yes --package="$package" -- lumio create my-app --template react --source "$package"
-cd my-app
-npm install
-npm run dev
+npm login --scope=@furzzteam --auth-type=legacy --registry=https://npm.pkg.github.com
 ```
 
-pnpm 可通过同一个包启动脚手架。
+使用 pnpm 创建 Vue 应用。
 
 ```powershell
-$package = "https://github.com/FurzzTeam/Lumio/releases/download/v0.1.0/furzzteam-lumio-0.1.0.tgz"
-pnpm --package="$package" dlx --allow-build=esbuild lumio create my-app --template vue --source "$package"
+pnpm --package=@furzzteam/lumio@0.1.0 dlx --allow-build=esbuild lumio create my-app --template vue --source 0.1.0
 cd my-app
 pnpm install
 pnpm dev
 ```
 
-`--source` 也接受本机 `.tgz` 的绝对 `file:` 地址。GitHub 源码安装可用 `git+https://github.com/FurzzTeam/Lumio.git#v0.1.0`，首次运行时从同版本 Release 下载并缓存对应平台的运行时。npm 公共 registry 的包名预留为 `@furzzteam/lumio`，以上命令使用 GitHub 的版本化制品。
+使用 npm 创建 React 应用。
+
+```powershell
+npm exec --yes --package=@furzzteam/lumio@0.1.0 -- lumio create my-app --template react --source 0.1.0
+cd my-app
+npm install
+npm run dev
+```
+
+也可以从有权访问的 GitHub Releases 下载 `furzzteam-lumio-0.1.0.tgz`。将脚手架命令中的包版本和 `--source` 换成该安装包的绝对 `file:` 地址即可本地安装。
 
 ## 开发和打包
 
@@ -45,7 +49,7 @@ cargo build --locked --release
 
 Rust 本机编译需要稳定工具链、Python 3 和目标平台的编译工具。在 Windows 上使用 MSVC C++ 工具集及 Windows SDK。Python 未加入 PATH 时可设置 `PYTHON3`。在源码目录运行 CLI 时会优先使用本地生成的 `target/release/lumio-runtime`，也可用 `LUMIO_RUNTIME` 显式指定路径。
 
-版本标签触发 GitHub Actions 构建 Windows x64、Linux x64 和 macOS x64/arm64 运行时，并生成含这些运行时的 npm 安装包。开发机当前验证平台为 Windows x64。
+版本标签触发 GitHub Actions 构建 Windows x64、Linux x64 和 macOS x64/arm64 运行时，并生成含这些运行时的 npm 安装包。发布成功后，另一条流水线将同一个安装包发布到 GitHub Packages。开发机当前验证平台为 Windows x64。
 
 ### 原型功能和内存
 

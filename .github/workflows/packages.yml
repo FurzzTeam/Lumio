@@ -40,3 +40,17 @@ jobs:
           gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --pattern "$package"
           npm publish "./$package" --access restricted
           npm view "@furzzteam/lumio@${RELEASE_TAG#v}" version --registry https://npm.pkg.github.com
+      - name: Verify a registry-installed package
+        env:
+          NODE_AUTH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag || github.event.workflow_run.head_branch }}
+        run: |
+          scratch=$(mktemp -d)
+          cd "$scratch"
+          version="${RELEASE_TAG#v}"
+          npm exec --yes --package="@furzzteam/lumio@$version" -- lumio create smoke-app --template vue --source "$version"
+          cd smoke-app
+          npm install --no-audit --no-fund
+          npm run check
+          npm run build
+          ./release/smoke-app-linux-x64/smoke-app --check

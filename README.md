@@ -13,7 +13,7 @@ npm login --scope=@furzzteam --auth-type=legacy --registry=https://npm.pkg.githu
 使用 pnpm 创建 Vue 应用。
 
 ```powershell
-pnpm --package=@furzzteam/lumio@0.1.0 dlx --allow-build=esbuild lumio create my-app --template vue --source 0.1.0
+pnpm --package=@furzzteam/lumio@0.2.0 dlx --allow-build=esbuild lumio create my-app --template vue --source 0.2.0
 cd my-app
 pnpm install
 pnpm dev
@@ -22,13 +22,13 @@ pnpm dev
 使用 npm 创建 React 应用。
 
 ```powershell
-npm exec --yes --package=@furzzteam/lumio@0.1.0 -- lumio create my-app --template react --source 0.1.0
+npm exec --yes --package=@furzzteam/lumio@0.2.0 -- lumio create my-app --template react --source 0.2.0
 cd my-app
 npm install
 npm run dev
 ```
 
-也可以从有权访问的 GitHub Releases 下载 `furzzteam-lumio-0.1.0.tgz`。将脚手架命令中的包版本和 `--source` 换成该安装包的绝对 `file:` 地址即可本地安装。
+也可以从有权访问的 GitHub Releases 下载 `furzzteam-lumio-0.2.0.tgz`。将脚手架命令中的包版本和 `--source` 换成该安装包的绝对 `file:` 地址即可本地安装。
 
 ## 开发和打包
 

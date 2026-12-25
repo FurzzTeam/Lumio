@@ -12,6 +12,7 @@ path = "src/main.rs"
 demo = []
 
 [dependencies]
+parley = { version = "0.14", default-features = false, features = ["std"] }
 anyrender_vello_cpu = { version = "=0.20.0", features = ["softbuffer_window_renderer"] }
 blitz-dom = { version = "=0.3.0-beta.8", default-features = false }
 blitz-html = { version = "=0.3.0-beta.8", default-features = false }

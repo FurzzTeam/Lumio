@@ -77,7 +77,7 @@ export function setElementText(node, value) {
 
 export function patchProp(node, key, value) {
   if (/^on[A-Z]/.test(key)) {
-    const name = key.slice(2).toLowerCase();
+    const name = key === 'onDoubleClick' ? 'dblclick' : key.slice(2).toLowerCase();
     if (value == null) node.handlers.delete(name);
     else node.handlers.set(name, value);
     return;

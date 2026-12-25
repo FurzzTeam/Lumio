@@ -11,7 +11,7 @@ use blitz_dom::{
 };
 use blitz_traits::events::{
     BlitzImeEvent, BlitzPointerEvent, BlitzPointerId, DomEvent, DomEventData, EventDispatchSource,
-    EventState, MouseEventButtons, PointerCoords, UiEvent, UiEventData,
+    EventState, MouseEventButton, MouseEventButtons, PointerCoords, UiEvent, UiEventData,
 };
 use rquickjs::{CatchResultExt, Context, Function, Runtime};
 use serde::{Deserialize, Serialize};
@@ -50,6 +50,7 @@ enum Mutation {
 enum WindowCommand {
     SetTitle(String),
     CopyText(String),
+    Chrome(String),
 }
 
 #[derive(Serialize)]
@@ -67,7 +68,7 @@ struct Script {
 }
 
 impl Script {
-    fn new(bundle: &str) -> Result<Self> {
+    fn new(bundle: &str, setup: crate::ScriptSetup) -> Result<Self> {
         let runtime = Runtime::new()?;
         runtime.set_memory_limit(32_000_000);
 
@@ -79,6 +80,7 @@ impl Script {
                     eprintln!("{}", message.0);
                 })?,
             )?;
+            setup(&ctx)?;
             ctx.eval::<(), _>(bundle)
                 .catch(&ctx)
                 .map_err(|error| error.to_string())?;
@@ -191,11 +193,11 @@ pub struct LumioDocument {
 }
 
 impl LumioDocument {
-    pub fn new(base: BaseDocument, bundle: &str) -> Result<Self> {
+    pub fn new(base: BaseDocument, bundle: &str, setup: crate::ScriptSetup) -> Result<Self> {
         let root = base.find_body_node().ok_or("missing body")?.id;
         let mut document = Self {
             base,
-            script: Script::new(bundle)?,
+            script: Script::new(bundle, setup)?,
             native_ids: HashMap::from([(0, root)]),
             script_ids: HashMap::from([(root, 0)]),
             timer_wake: TimerWake::default(),
@@ -213,16 +215,7 @@ impl LumioDocument {
         }
         if let Some(waker) = waker {
             self.timer_wake.schedule(delay, waker);
-            for command in self.script.window_commands()? {
-                match command {
-                    WindowCommand::SetTitle(title) => {
-                        self.base.shell_provider.set_window_title(title)
-                    }
-                    WindowCommand::CopyText(text) => {
-                        let _ = self.base.shell_provider.set_clipboard_text(text);
-                    }
-                }
-            }
+            self.apply_window_commands()?;
         } else if delay.is_some() {
             self.base.shell_provider.request_redraw();
         }
@@ -270,6 +263,26 @@ impl LumioDocument {
             }
         }
         Ok(changed)
+    }
+
+    fn apply_window_commands(&self) -> Result<()> {
+        let window = &self.base.shell_provider;
+        for command in self.script.window_commands()? {
+            match command {
+                WindowCommand::SetTitle(title) => window.set_window_title(title),
+                WindowCommand::CopyText(text) => {
+                    let _ = window.set_clipboard_text(text);
+                }
+                WindowCommand::Chrome(command) => match command.as_str() {
+                    "close" => window.request_window_close(),
+                    "minimize" => window.set_window_minimized(true),
+                    "maximize" => window.set_window_maximized(!window.is_window_maximized()),
+                    "drag" => window.drag_window(),
+                    _ => {}
+                },
+            }
+        }
+        Ok(())
     }
 
     pub fn enable_benchmark(&mut self) {
@@ -474,7 +487,10 @@ impl Document for LumioDocument {
             ids: &self.script_ids,
         };
         EventDriver::new(&mut self.base, handler).handle_ui_event(event);
-        if let Err(error) = self.advance(None) {
+        if let Err(error) = self
+            .advance(None)
+            .and_then(|_| self.apply_window_commands())
+        {
             eprintln!("Lumio UI update: {error}");
         }
     }
@@ -521,7 +537,10 @@ impl EventHandler for ScriptEvents<'_> {
         let (value, key, composing) = match &event.data {
             DomEventData::Input(event) => (Some(event.value.as_str()), None, false),
             DomEventData::KeyDown(event) => (None, Some(event.key.to_string()), event.is_composing),
-            DomEventData::Click(_) => (None, None, false),
+            DomEventData::Click(_) | DomEventData::DoubleClick(_) => (None, None, false),
+            DomEventData::PointerDown(event) if event.button == MouseEventButton::Main => {
+                (None, None, false)
+            }
             _ => return,
         };
         let ids = chain

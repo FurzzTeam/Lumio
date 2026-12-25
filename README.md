@@ -41,6 +41,8 @@ npm run dev
 
 ## 框架源码与发布
 
+FurPaw Launcher 的 Lumio 版位于 [apps/furpaw-launcher](apps/furpaw-launcher/README.md)。
+
 ```sh
 npm ci
 npm test

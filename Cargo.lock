@@ -1420,6 +1420,7 @@ dependencies = [
  "blitz-html",
  "blitz-shell",
  "blitz-traits",
+ "parley",
  "rquickjs",
  "serde",
  "serde_json",

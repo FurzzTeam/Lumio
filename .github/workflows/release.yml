@@ -14,10 +14,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { runner: windows-latest, platform: win32-x64, binary: lumio-runtime.exe, extension: .exe }
-          - { runner: ubuntu-24.04, platform: linux-x64, binary: lumio-runtime, extension: '' }
-          - { runner: macos-15, platform: darwin-arm64, binary: lumio-runtime, extension: '' }
-          - { runner: macos-15-intel, platform: darwin-x64, binary: lumio-runtime, extension: '' }
+          - { runner: windows-latest, platform: win32-x64, binary: lumio-runtime.exe, extension: .exe, target: '', cargo_flags: '', bin_dir: target/release }
+          - { runner: ubuntu-24.04, platform: linux-x64, binary: lumio-runtime, extension: '', target: '', cargo_flags: '', bin_dir: target/release }
+          - { runner: macos-15-intel, platform: darwin-arm64, binary: lumio-runtime, extension: '', target: aarch64-apple-darwin, cargo_flags: '--target=aarch64-apple-darwin', bin_dir: target/aarch64-apple-darwin/release }
+          - { runner: macos-15-intel, platform: darwin-x64, binary: lumio-runtime, extension: '', target: '', cargo_flags: '', bin_dir: target/release }
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
@@ -33,22 +33,25 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libxkbcommon-dev libwayland-dev libx11-xcb-dev libxcb1-dev libdbus-1-dev
       - run: rustup toolchain install stable --profile minimal
-      - run: cargo +stable build --locked --release
+      - if: matrix.target != ''
+        run: rustup target add ${{ matrix.target }}
+      - run: cargo +stable build --locked --release ${{ matrix.cargo_flags }}
       - run: npm ci
       - run: npm test
       - run: npm run build:demo
-      - run: cargo +stable build --locked --release --features demo
+      - run: cargo +stable build --locked --release --features demo ${{ matrix.cargo_flags }}
       - name: Verify embedded React and Vue applications
+        if: matrix.target == ''
         shell: bash
         run: |
-          ./target/release/${{ matrix.binary }} vue --demo-check
-          ./target/release/${{ matrix.binary }} react --demo-check
+          ./${{ matrix.bin_dir }}/${{ matrix.binary }} vue --demo-check
+          ./${{ matrix.bin_dir }}/${{ matrix.binary }} react --demo-check
       - name: Package clean runtime
         shell: bash
         run: |
-          cargo +stable build --locked --release
+          cargo +stable build --locked --release ${{ matrix.cargo_flags }}
           mkdir -p publish
-          cp target/release/${{ matrix.binary }} publish/lumio-runtime-${{ matrix.platform }}${{ matrix.extension }}
+          cp ${{ matrix.bin_dir }}/${{ matrix.binary }} publish/lumio-runtime-${{ matrix.platform }}${{ matrix.extension }}
       - uses: actions/upload-artifact@v4
         with:
           name: runtime-${{ matrix.platform }}
